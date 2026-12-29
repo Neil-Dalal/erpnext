@@ -931,6 +931,9 @@ def make_return_doc(doctype: str, source_name: str, target_doc=None, return_agai
 			elif doc.doctype == "Purchase Invoice":
 				doc.paid_amount = -1 * source.paid_amount
 				doc.base_paid_amount = -1 * source.base_paid_amount
+
+			if doc.doctype in ("Sales Invoice", "POS Invoice", "Purchase Invoice"):
+				# the return hides the payment schedule, so don't carry rows the user can't see
 				doc.payment_terms_template = ""
 				doc.payment_schedule = []
 

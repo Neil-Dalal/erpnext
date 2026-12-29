@@ -638,6 +638,21 @@ class TestSalesAndPurchaseReturn(ERPNextTestSuite):
 		self.assertEqual((rest.items[0].uom, rest.items[0].qty), ("Kg", -1.5))
 		rest.insert()
 
+	def test_credit_note_does_not_carry_payment_schedule(self):
+		from erpnext.accounts.doctype.sales_invoice.mapper import make_sales_return
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+
+		invoice = create_sales_invoice(do_not_save=True)
+		invoice.payment_terms_template = "_Test Payment Term Template 3"
+		invoice.insert()
+		invoice.submit()
+		self.assertTrue(invoice.payment_schedule)
+
+		credit_note = make_sales_return(invoice.name)
+
+		self.assertFalse(credit_note.payment_schedule)
+		self.assertFalse(credit_note.payment_terms_template)
+
 
 def make_split_return_of_box_item(conversion_factor, delivery_rows):
 	from erpnext.stock.doctype.delivery_note.mapper import make_sales_return
